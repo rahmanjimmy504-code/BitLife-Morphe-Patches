@@ -61,5 +61,27 @@ val pairipBypassPatch = bytecodePatch(
                 return-void
             """.trimIndent()
         )
+
+        // Belt-and-braces: stop every PairIP path that can open Play Store or its dialogs.
+        // None of these methods is needed by the native VM or by Unity.
+        fun noop(classType: String, name: String, returnType: String, parameters: List<String>) {
+            Fingerprint(
+                definingClass = classType,
+                name = name,
+                returnType = returnType,
+                parameters = parameters
+            ).method.addInstructions(0, "return-void")
+        }
+
+        val licenseClient = "Lcom/pairip/licensecheck/LicenseClient;"
+        noop(licenseClient, "startPaywallActivity", "V", listOf("Landroid/app/PendingIntent;"))
+        noop(licenseClient, "startErrorDialogActivity", "V", emptyList())
+        noop(licenseClient, "startLicenseActivity", "V", listOf("Landroid/content/Intent;"))
+
+        val licenseActivity = "Lcom/pairip/licensecheck/LicenseActivity;"
+        noop(licenseActivity, "showPaywallAndCloseApp", "V", emptyList())
+        noop(licenseActivity, "showErrorDialog", "V", emptyList())
+        noop(licenseActivity, "closeApp", "V", emptyList())
+        noop(licenseActivity, "exitApp", "V", emptyList())
     }
 }
