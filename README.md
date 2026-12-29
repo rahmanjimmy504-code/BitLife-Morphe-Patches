@@ -62,8 +62,10 @@ enabled by default and targets the 3.29.0 PairIP layout:
 - returns early from `SignatureCheck.verifyIntegrity(Context)`, so re-signing
   no longer throws `SignatureTamperedException`;
 - returns early from `LicenseClient.checkLicense(Context)`, so PairIP no longer
-  binds Play's licensing service nor opens `LicenseActivity` ("get BitLife from
-  Google Play").
+  binds Play's licensing service or starts the licence check;
+- if `LicenseActivity` is still launched (the native runtime can trigger it on
+  its own), `onStart()` immediately calls `finish()`, dismissing the "get
+  BitLife from Google Play" screen.
 
 The native PairIP runtime (`libpairipcore.so`, its startup VM, string pools and
 virtualised methods) is deliberately left **untouched**: it initialises parts of

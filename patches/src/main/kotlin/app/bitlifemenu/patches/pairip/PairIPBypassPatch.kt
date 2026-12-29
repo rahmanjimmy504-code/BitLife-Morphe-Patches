@@ -46,5 +46,20 @@ val pairipBypassPatch = bytecodePatch(
             returnType = "V",
             parameters = listOf("Landroid/content/Context;")
         ).method.addInstructions(0, "return-void")
+
+        // If the native runtime still starts the licence screen through another path,
+        // dismiss it immediately instead of showing "get BitLife from Google Play".
+        Fingerprint(
+            definingClass = "Lcom/pairip/licensecheck/LicenseActivity;",
+            name = "onStart",
+            returnType = "V",
+            parameters = emptyList()
+        ).method.addInstructions(
+            0,
+            """
+                invoke-virtual {p0}, Landroid/app/Activity;->finish()V
+                return-void
+            """.trimIndent()
+        )
     }
 }
