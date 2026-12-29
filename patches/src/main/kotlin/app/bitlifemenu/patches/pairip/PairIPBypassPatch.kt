@@ -108,7 +108,7 @@ val pairipBypassPatch = bytecodePatch(
                     workResult -> target.addInstructions(
                         0,
                         """
-                            invoke-static {}, Landroidx/work/ListenableWorker\$Result;->success()Landroidx/work/ListenableWorker\$Result;
+                            invoke-static {}, Landroidx/work/ListenableWorker${'$'}Result;->success()Landroidx/work/ListenableWorker${'$'}Result;
                             move-result-object v0
                             return-object v0
                         """.trimIndent()
