@@ -56,35 +56,19 @@ reach. Device testing decides.
 
 ### Bypass PairIP protection
 
-Makes the patched (re-signed) APK survive Google PairIP, which otherwise
-either throws `SignatureTamperedException`, shows the "get BitLife from
-Google Play" `LicenseActivity`, or crashes natively (`SIGSEGV` inside
-`libpairipcore.so`). It is enabled by default and targets the 3.29.0
-(versionCode 1089) PairIP layout:
+Makes the patched (re-signed) APK survive Google PairIP's Java gates. It is
+enabled by default and targets the 3.29.0 PairIP layout:
 
-- returns early from `SignatureCheck.verifyIntegrity(Context)` and
-  `LicenseClient.checkLicense(Context)`;
-- stops the native VM before it runs (`StartupLauncher.launch()` and
-  `VMRunner.<clinit>()` become no-ops, `VMRunner.invoke()` returns null);
-- restores the real values of the **32 PairIP String-pool classes**
-  (1552 fields) that the native VM used to populate — recovered from a
-  heap dump of the untouched Play-signed 3.29.0 build;
-- restores the implementations of the **10 reflection-virtualised
-  methods** (the six `UnityPlayerActivity` lifecycle callbacks,
-  `AppShortcutRedirectActivity.onCreate`, both
-  `AssetPackExtractionService` callbacks and
-  `RevocationBoundService.onBind`) and neutralises the **20
-  VMRunner-virtualised SDK methods** (18 void `onReceive`/`onHandleWork`
-  receivers become no-ops; the two WorkManager `doWork` methods return
-  `Result.success()`).
+- returns early from `SignatureCheck.verifyIntegrity(Context)`, so re-signing
+  no longer throws `SignatureTamperedException`;
+- returns early from `LicenseClient.checkLicense(Context)`, so PairIP no longer
+  binds Play's licensing service nor opens `LicenseActivity` ("get BitLife from
+  Google Play").
 
-The pool values are baked in for 3.29.0; if a future BitLife update
-changes the R8 names, regenerate them from a heap dump of the new original
-build. No root, Shizuku, LSPatch or universal PairIP patch is needed.
-
-> Re-signing note: before this patch existed, Morphe Manager re-signing
-> made PairIP react (see above). Apply **Bypass PairIP protection**
-> together with the other BitLife patches.
+The native PairIP runtime (`libpairipcore.so`, its startup VM, string pools and
+virtualised methods) is deliberately left **untouched**: it initialises parts of
+the app's runtime, and disabling it makes Unity fail to load on re-signed
+builds. No root, Shizuku, LSPatch or universal PairIP patch is needed.
 
 ## Building
 
