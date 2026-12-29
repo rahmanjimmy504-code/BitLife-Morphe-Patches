@@ -1,7 +1,34 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file. If you are not using semantic release, then on every release regenerate this file by running \"./gradlew generatePatchesList\" and commit patches-list.json with patches-bundle.json",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "patches": [
+    {
+      "name": "Bypass PairIP protection",
+      "description": "Neutralises Google PairIP so BitLife stays playable after Morphe re-signs the APK: bypasses PairIP's signature and Play licence checks, stops the native VM that SIGSEGVs on a re-signed build, restores the 1552 PairIP string constants it would populate and restores the 30 methods it virtualised (Unity activity lifecycle, services and SDK receivers/workers). Specific to BitLife 3.29.0.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.candywriter.bitlife",
+          "name": "BitLife - Life Simulator",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#7C3AED",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "3.29.0",
+              "versionCodes": null,
+              "isExperimental": true,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
     {
       "name": "No ads",
       "description": "Blocks ad loading and showing across BitLife's ad stack (Unity Ads, LevelPlay mediation, AdMob, AppLovin MAX, InMobi and Bigo) by neutering the SDK entry points, so no interstitial, rewarded or banner ads are presented.",

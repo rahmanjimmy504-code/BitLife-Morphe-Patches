@@ -27,7 +27,7 @@ Analysis of the BitLife 3.29.0 XAPK (base APK + `config.arm64_v8a` +
   Vungle/Chartboost run as mediation adapters). Purchases go through Google
   Play BillingClient before the native side consumes them.
 
-Two patches ship against this reality, both pinned to **3.29.0** and both
+Three patches ship against this reality, all pinned to **3.29.0** and all
 best-effort per hook (a hook whose target is missing in a given build is
 skipped rather than failing the patch):
 
@@ -54,10 +54,37 @@ re-verifies the receipt, premium stays locked and this patch is a no-op in
 effect — it exists because the Java layer is the only surface Morphe can
 reach. Device testing decides.
 
-> Re-signing note: Morphe Manager re-signs the APK. PairIP-protection
-> signals (`libpairipcore.so`) may detect tampering on some builds; if the
-> app refuses to launch patched, that is the protection reacting, not the
-> patches.
+### Bypass PairIP protection
+
+Makes the patched (re-signed) APK survive Google PairIP, which otherwise
+either throws `SignatureTamperedException`, shows the "get BitLife from
+Google Play" `LicenseActivity`, or crashes natively (`SIGSEGV` inside
+`libpairipcore.so`). It is enabled by default and targets the 3.29.0
+(versionCode 1089) PairIP layout:
+
+- returns early from `SignatureCheck.verifyIntegrity(Context)` and
+  `LicenseClient.checkLicense(Context)`;
+- stops the native VM before it runs (`StartupLauncher.launch()` and
+  `VMRunner.<clinit>()` become no-ops, `VMRunner.invoke()` returns null);
+- restores the real values of the **32 PairIP String-pool classes**
+  (1552 fields) that the native VM used to populate — recovered from a
+  heap dump of the untouched Play-signed 3.29.0 build;
+- restores the implementations of the **10 reflection-virtualised
+  methods** (the six `UnityPlayerActivity` lifecycle callbacks,
+  `AppShortcutRedirectActivity.onCreate`, both
+  `AssetPackExtractionService` callbacks and
+  `RevocationBoundService.onBind`) and neutralises the **20
+  VMRunner-virtualised SDK methods** (18 void `onReceive`/`onHandleWork`
+  receivers become no-ops; the two WorkManager `doWork` methods return
+  `Result.success()`).
+
+The pool values are baked in for 3.29.0; if a future BitLife update
+changes the R8 names, regenerate them from a heap dump of the new original
+build. No root, Shizuku, LSPatch or universal PairIP patch is needed.
+
+> Re-signing note: before this patch existed, Morphe Manager re-signing
+> made PairIP react (see above). Apply **Bypass PairIP protection**
+> together with the other BitLife patches.
 
 ## Building
 
